@@ -92,26 +92,26 @@ url_api = "https://api.github.com/repos/17robots/desk/releases/assets/867375461"
 provenance = "github-attestations"
 
 [[tools."github:17robots/dial"]]
-version = "0.4.3"
+version = "0.4.4"
 backend = "github:17robots/dial"
-specifiers = ["0.4.3"]
+specifiers = ["0.4.4"]
 
 [tools."github:17robots/dial"."platforms.linux-arm64"]
-checksum = "sha256:0a276bd374620f30fcfc4633d635ec11734645d01b7ec350108902db8c909b18"
-url = "https://github.com/17robots/dial/releases/download/v0.4.3/dial-0.4.3-linux-aarch64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/dial/releases/assets/866140935"
+checksum = "sha256:91bc183a94106234cbbf453965ae84edd8daf23844f25c2bbd5e0c5d41ec8148"
+url = "https://github.com/17robots/dial/releases/download/v0.4.4/dial-0.4.4-linux-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/dial/releases/assets/868872162"
 provenance = "github-attestations"
 
 [tools."github:17robots/dial"."platforms.linux-x64"]
-checksum = "sha256:b5c423f3950998662d377210ff5fe6974d66bca8ed228fcfe8775a3aeb25f67c"
-url = "https://github.com/17robots/dial/releases/download/v0.4.3/dial-0.4.3-linux-x86_64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/dial/releases/assets/866140930"
+checksum = "sha256:e8e4d309404e3d82d7b2a0704023b78c3e4e7a31d4669f44a07c9b3dd9bed5fd"
+url = "https://github.com/17robots/dial/releases/download/v0.4.4/dial-0.4.4-linux-x86_64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/dial/releases/assets/868872163"
 provenance = "github-attestations"
 
 [tools."github:17robots/dial"."platforms.macos-arm64"]
-checksum = "sha256:11c0ba4b2b6c8fc339cf6534b8f29a1b087e776549a4e267dda950f08069cd18"
-url = "https://github.com/17robots/dial/releases/download/v0.4.3/dial-0.4.3-macos-aarch64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/dial/releases/assets/866140933"
+checksum = "sha256:418c7fe022a25906d93ba40b20b3bb8b423be4bb720680db3aa1f0fedb9c804a"
+url = "https://github.com/17robots/dial/releases/download/v0.4.4/dial-0.4.4-macos-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/dial/releases/assets/868872186"
 provenance = "github-attestations"
 
 [[tools."github:17robots/door"]]

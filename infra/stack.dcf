@@ -39,7 +39,7 @@ resources {
     name = "${input.env}-dial"
     port = "${input.dial_port}"
     dev = true
-    version = "0.4.3"
+    version = "0.4.4"
   }
 
   dial_kms {
