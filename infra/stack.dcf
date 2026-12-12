@@ -39,7 +39,7 @@ resources {
     name = "${input.env}-dial"
     port = "${input.dial_port}"
     dev = true
-    version = "0.4.4"
+    version = "0.4.5"
   }
 
   dial_kms {
@@ -79,7 +79,7 @@ resources {
     dial_addr = "${ref.dial.addr}"
     dial_token = "${ref.desk_dial_token.token}"
     dial_kms_key = "desk-root"
-    version = "0.28.0"
+    version = "0.28.1"
   }
 
   desk_worker {
@@ -90,7 +90,7 @@ resources {
     dial_addr = "${ref.dial.addr}"
     dial_token = "${ref.desk_dial_token.token}"
     labels { tier = "app" }
-    version = "0.28.0"
+    version = "0.28.1"
   }
 
   // 4. Start `door` zero-trust gateway and register the private app target.
@@ -102,7 +102,7 @@ resources {
     config = "../access/door.dcf"
     dial_addr = "${ref.dial.addr}"
     dev = true
-    version = "0.8.3"
+    version = "0.8.4"
   }
 
   door_app_target {
@@ -123,7 +123,7 @@ resources {
     manifest = "../cluster/cluster.dcf"
     server = "${ref.desk_cp.addr}"
     token = "${ref.desk_cp.token}"
-    version = "0.28.0"
+    version = "0.28.1"
     depends_on = ["app_image", "desk_worker", "app_secret"]
   }
 }
