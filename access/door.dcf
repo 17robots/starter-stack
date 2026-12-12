@@ -1,0 +1,31 @@
+//@schema $door/config
+// Zero-trust access gateway config (roles + private targets).
+// Operators connect via `door connect starter-app` instead of exposing admin ports.
+
+name = "starter-gateway"
+
+roles {
+  admin { subjects = ["admin"] }
+  dev   { subjects = ["admin", "dev"] }
+}
+
+targets {
+  "starter-app" {
+    protocol = http
+    address = "127.0.0.1:8080"
+    description = "Starter HTTP service (audited tunnel)"
+    allowed_roles = [admin, dev]
+    record_session = true
+    max_session_secs = 3600
+  }
+
+  "desk-api" {
+    protocol = http
+    address = "127.0.0.1:7443"
+    description = "Desk control plane API (break-glass approval required)"
+    allowed_roles = [admin]
+    require_approval = true
+    record_session = true
+    max_session_secs = 1800
+  }
+}

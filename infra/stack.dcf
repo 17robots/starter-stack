@@ -1,0 +1,136 @@
+//@schema $dam/stack
+// Infrastructure stack: builds the app image with `draw`, brings up `dial` + `desk` + `door`
+// using first-class provider kinds, wires ephemeral tokens between them, and applies `cluster/cluster.dcf`.
+//
+// Local vs remote:
+//   Omit `host` on dial.server / desk.control_plane / desk.agent / door.server to run locally.
+//   Add `host`, `user`, and `key` to install and manage them as systemd services over SSH.
+
+name = "starter-stack"
+
+inputs {
+  env {
+    type = string
+    default = "dev"
+    validation {
+      condition { in = ["dev", "staging", "prod"] }
+      message = "env must be dev, staging, or prod"
+    }
+  }
+  dial_port { type = int, default = 8200 }
+  desk_port { type = int, default = 7443 }
+  door_port { type = int, default = 9200 }
+  door_tunnel_port { type = int, default = 9202 }
+  app_port { type = int, default = 8080 }
+}
+
+resources {
+  // 1. Build the OCI container image with `draw`.
+  app_image {
+    kind = draw.image
+    recipe = "../images/app.image.dcf"
+    version = "0.13.4"
+  }
+
+  // 2. Start `dial` (secrets + Transit KMS), create a KMS key, generate an app secret,
+  //    and mint a least-privilege ephemeral token for `desk`.
+  dial {
+    kind = dial.server
+    name = "${input.env}-dial"
+    port = "${input.dial_port}"
+    dev = true
+    version = "0.4.3"
+  }
+
+  dial_kms {
+    kind = dial.transit_key
+    name = "desk-root"
+    addr = "${ref.dial.addr}"
+    token = "${ref.dial.root_token}"
+  }
+
+  app_secret {
+    kind = dial.kv_secret
+    namespace = "app"
+    path = "signing_secret"
+    generate = true
+    length = 32
+    addr = "${ref.dial.addr}"
+    token = "${ref.dial.root_token}"
+  }
+
+  desk_dial_token {
+    kind = dial.token
+    subject = "desk-cp"
+    policies {
+      transit = ["read", "write"]
+      kv = ["read"]
+    }
+    addr = "${ref.dial.addr}"
+    token = "${ref.dial.root_token}"
+    depends_on = ["dial_kms", "app_secret"]
+  }
+
+  // 3. Start `desk` control plane + worker agent, wired to `dial` for secrets and KMS.
+  desk_cp {
+    kind = desk.control_plane
+    name = "${input.env}-desk"
+    port = "${input.desk_port}"
+    dial_addr = "${ref.dial.addr}"
+    dial_token = "${ref.desk_dial_token.token}"
+    dial_kms_key = "desk-root"
+    version = "0.28.0"
+  }
+
+  desk_worker {
+    kind = desk.agent
+    name = "${input.env}-worker-1"
+    server = "${ref.desk_cp.addr}"
+    token = "${ref.desk_cp.token}"
+    dial_addr = "${ref.dial.addr}"
+    dial_token = "${ref.desk_dial_token.token}"
+    labels { tier = "app" }
+    version = "0.28.0"
+  }
+
+  // 4. Start `door` zero-trust gateway and register the private app target.
+  door_gw {
+    kind = door.server
+    name = "${input.env}-door"
+    port = "${input.door_port}"
+    tunnel_port = "${input.door_tunnel_port}"
+    config = "../access/door.dcf"
+    dial_addr = "${ref.dial.addr}"
+    dev = true
+    version = "0.8.3"
+  }
+
+  door_app_target {
+    kind = door.target
+    server = "${ref.door_gw.addr}"
+    token = "${ref.door_gw.admin_token}"
+    name = "starter-app"
+    protocol = "http"
+    address = "127.0.0.1:${input.app_port}"
+    description = "Starter HTTP service"
+    allowed_roles = ["admin", "dev"]
+    record_session = true
+  }
+
+  // 5. Deploy `cluster/cluster.dcf` onto the Desk control plane once the image & worker are ready.
+  workloads {
+    kind = desk.apply
+    manifest = "../cluster/cluster.dcf"
+    server = "${ref.desk_cp.addr}"
+    token = "${ref.desk_cp.token}"
+    version = "0.28.0"
+    depends_on = ["app_image", "desk_worker", "app_secret"]
+  }
+}
+
+outputs {
+  app_image = "${ref.app_image.image}"
+  dial_url  = "${ref.dial.addr}"
+  desk_url  = "${ref.desk_cp.addr}"
+  door_url  = "${ref.door_gw.addr}"
+}

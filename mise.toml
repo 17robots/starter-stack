@@ -1,0 +1,11 @@
+# Pin every 17robots tool to its exact signed release.
+# Checksums + GitHub attestations live in mise.lock (regenerated via `mise lock`).
+
+[tools]
+"github:17robots/dcf"  = "0.15.0"
+"github:17robots/draw" = "0.13.4"
+"github:17robots/dial" = "0.4.3"
+"github:17robots/dam"  = "0.32.3"
+"github:17robots/door" = "0.8.3"
+"github:17robots/desk" = "0.28.0"
+"github:17robots/deck" = "0.3.1"

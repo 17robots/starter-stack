@@ -1,0 +1,35 @@
+//@schema $draw/recipe
+// OCI container recipe for starter-app.
+// Built locally with `deck run build` (or via `draw.image` inside infra/stack.dcf).
+
+name = "starter-app"
+target = oci
+context = "../app"
+tags = ["localhost/starter-app:dev"]
+from = "docker.io/library/python:3.12-alpine"
+user = "65532:65532"
+workdir = "/app"
+
+env {
+  PYTHONDONTWRITEBYTECODE = "1"
+  PYTHONUNBUFFERED = "1"
+  PORT = "8080"
+}
+
+copy = [
+  { src = "server.py", dst = "/app/server.py", chown = "65532:65532" },
+]
+
+expose = 8080
+cmd = ["python3", "/app/server.py"]
+
+healthcheck {
+  cmd = "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz')\""
+  interval = 15s
+  timeout = 3s
+  retries = 3
+}
+
+verify = [
+  { cmd = "python3 -m py_compile /app/server.py" },
+]

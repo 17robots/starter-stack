@@ -1,0 +1,75 @@
+//@schema $desk/cluster
+// Desk workload manifest: declares admission policies and the starter-app workload.
+// Applied by `infra/stack.dcf` (`desk.apply`) or directly via `desk apply cluster/cluster.dcf`.
+
+name = "starter"
+provider = local
+
+network {
+  ingress_port = 8080
+  dns_domain = "starter.internal"
+  mesh = false
+}
+
+namespaces = ["app"]
+
+policies {
+  require_non_root = true
+  require_read_only_rootfs = true
+  require_no_new_privileges = true
+  forbid_host_network = true
+  max_replicas_per_workload = 4
+}
+
+workloads {
+  api {
+    namespace = "app"
+    runtime = oci
+    image = "localhost/starter-app:dev"
+    replicas = 1
+    ports { http = 8080 }
+
+    env {
+      APP_ENV = "local"
+      GREETING = "hello from 17robots starter-stack"
+    }
+
+    // Resolved at runtime from Dial by Desk (never stored in plaintext in this file).
+    secrets {
+      APP_SECRET = "dial://app/signing_secret"
+    }
+
+    resources {
+      cpu_millicores = 250
+      memory = 128MiB
+    }
+
+    security {
+      run_as_non_root = true
+      read_only_rootfs = true
+      no_new_privileges = true
+      pids_limit = 64
+      drop_caps = ["ALL"]
+    }
+
+    health {
+      kind = "http"
+      path = "/healthz"
+      port = 8080
+      interval = 10s
+      timeout = 2s
+      unhealthy_after = 3
+    }
+
+    rollout {
+      strategy = rolling
+      max_surge = 1
+      drain_timeout = 10s
+      ready_timeout = 30s
+    }
+
+    labels {
+      tier = "app"
+    }
+  }
+}

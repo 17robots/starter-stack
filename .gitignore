@@ -1,0 +1,14 @@
+# Runtime state & local build outputs
+.dam/
+.desk/
+.dial/
+.door/
+.draw/
+.deck/
+__pycache__/
+*.pyc
+
+# Keep plaintext secret files out of version control (encrypted *.secrets.dcf may be committed intentionally)
+secrets/*.local.dcf
+*.key
+*.pem

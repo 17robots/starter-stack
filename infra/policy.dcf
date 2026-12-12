@@ -1,0 +1,30 @@
+//@schema $dam/policy
+// Policy-as-Code guardrails checked by `dam policy check` and gated during `deck run deploy`.
+
+rules {
+  "door-sessions-recorded" {
+    kinds = ["door.target"]
+    severity = deny
+    require {
+      record_session = true
+    }
+    message = "every door.target must enable session recording"
+  }
+
+  "desk-uses-dial-kms" {
+    kinds = ["desk.control_plane"]
+    severity = deny
+    require_props = ["dial_addr", "dial_kms_key"]
+    message = "desk.control_plane must wire Dial KMS wrapping (dial_addr + dial_kms_key)"
+  }
+
+  "no-plaintext-kv-secrets" {
+    kinds = ["dial.kv_secret"]
+    severity = deny
+    forbid_props = ["value"]
+    require {
+      generate = true
+    }
+    message = "dial.kv_secret must be generated in dial rather than hardcoded as plaintext value"
+  }
+}

@@ -1,0 +1,91 @@
+//@schema $deck/deck.schema.dcf
+// Single entry point for both local development (`deck run ...`) and gated pipelines.
+// Run `deck list` to see all available recipes.
+
+shell = [bash, "-euo", pipefail, "-c"]
+default = validate
+
+recipes {
+  // ── Local everyday commands (replaces justfile / Makefile) ──────────────────
+
+  dev {
+    doc = "Run starter-app locally on http://127.0.0.1:8080"
+    group = "local"
+    cmd = [python3, "app/server.py"]
+  }
+
+  validate {
+    doc = "Validate every DCF config, schema, and policy across all 7 tools"
+    group = "local"
+    steps {
+      dcf_schemas {
+        sh = """
+          dcf check deck.dcf
+          dcf check images/app.image.dcf
+          dcf check access/door.dcf
+          dcf check cluster/cluster.dcf
+          dcf check infra/stack.dcf
+          dcf check infra/policy.dcf
+          dcf check infra/stack.test.dcf
+          dcf check secrets/app.secrets.example.dcf
+        """
+      }
+      draw_recipe { cmd = [draw, validate, "images/app.image.dcf"] }
+      door_config { cmd = [door, validate, "access/door.dcf"] }
+      desk_cluster { cmd = [desk, validate, "cluster/cluster.dcf"] }
+      desk_policy { cmd = [desk, policy, check, "cluster/cluster.dcf"] }
+      dam_stack { cmd = [dam, validate, "infra/stack.dcf"] }
+      dam_policy { cmd = [dam, policy, check, "infra/stack.dcf", "--policy", "infra/policy.dcf"] }
+    }
+  }
+
+  test {
+    doc = "Run app unit tests and offline dam stack tests (mocked providers)"
+    group = "local"
+    steps {
+      app_unit { cmd = [python3, "-m", unittest, discover, "-s", app, "-v"] }
+      infra_mock { cmd = [dam, test, "infra/stack.test.dcf"] }
+    }
+  }
+
+  graph {
+    doc = "Print the dam resource dependency DAG"
+    group = "local"
+    cmd = [dam, graph, "infra/stack.dcf"]
+  }
+
+  // ── Gated pipeline recipes (run locally or via `deck server`) ───────────────
+
+  build {
+    doc = "Validate and build the OCI container image with draw"
+    group = "pipeline"
+    deps = [validate]
+    cmd = [draw, build, "images/app.image.dcf"]
+  }
+
+  deploy {
+    doc = "Plan infra, require approval, then apply stack (dial + desk + door + app)"
+    group = "pipeline"
+    deps = [validate]
+    steps {
+      plan {
+        dam {
+          action = plan
+          stack = "infra/stack.dcf"
+          policy = ["infra/policy.dcf"]
+        }
+      }
+      confirm {
+        approve = "Apply starter-stack infrastructure and workload changes?"
+        approvals = 1
+      }
+      apply {
+        dam {
+          action = apply
+          stack = "infra/stack.dcf"
+          policy = ["infra/policy.dcf"]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+//@schema $dam/test
+// Offline stack tests: plans and applies infra/stack.dcf against mocked providers,
+// verifying the DAG, references, and outputs with zero live processes or cloud accounts.
+
+stack = "./stack.dcf"
+vars { env = "dev" }
+
+mock_providers {
+  draw {
+    defaults {
+      image { image = "localhost/starter-app:dev", digest = "sha256:mock0000" }
+    }
+  }
+  dial {
+    defaults {
+      server      { addr = "http://127.0.0.1:8200", root_token = "mock-dial-root" }
+      transit_key { name = "desk-root" }
+      kv_secret   { version = 1 }
+      token       { token = "mock-desk-dial-token" }
+    }
+  }
+  desk {
+    defaults {
+      control_plane { addr = "http://127.0.0.1:7443", token = "mock-desk-admin" }
+      agent         { status = "ready" }
+      apply         { applied = true }
+    }
+  }
+  door {
+    defaults {
+      server { addr = "http://127.0.0.1:9200", admin_token = "mock-door-admin" }
+      target { name = "starter-app" }
+    }
+  }
+}
+
+runs {
+  plan_fresh {
+    command = plan
+    assert = [
+      { value = "${plan.app_image.action}",       condition { in = ["create"] }, message = "image is built" },
+      { value = "${plan.dial.action}",            condition { in = ["create"] }, message = "dial server is created" },
+      { value = "${plan.desk_cp.action}",         condition { in = ["create"] }, message = "desk control plane is created" },
+      { value = "${plan.door_gw.action}",         condition { in = ["create"] }, message = "door gateway is created" },
+      { value = "${plan.workloads.action}",       condition { in = ["create"] }, message = "desk workloads are applied" },
+    ]
+  }
+
+  apply_dev {
+    assert = [
+      { value = "${output.app_image}", condition { in = ["localhost/starter-app:dev"] } },
+      { value = "${output.dial_url}",  condition { in = ["http://127.0.0.1:8200"] } },
+      { value = "${output.desk_url}",  condition { in = ["http://127.0.0.1:7443"] } },
+      { value = "${output.door_url}",  condition { in = ["http://127.0.0.1:9200"] } },
+      { value = "${ref.desk_cp.dial_kms_key}", condition { in = ["desk-root"] } },
+      { value = "${ref.door_app_target.record_session}", condition { in = ["true"] } },
+    ]
+  }
+
+  replan_clean {
+    command = plan
+    assert = [
+      { value = "${plan.dial.action}",      condition { in = ["none"] }, message = "steady-state replan has no drift" },
+      { value = "${plan.workloads.action}", condition { in = ["none"] }, message = "workloads stay converged" },
+    ]
+  }
+}
