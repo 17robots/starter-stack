@@ -1,0 +1,28 @@
+//@schema $desk/cluster
+// Stage 3 — Add `desk`: minimal cluster manifest that runs starter-app with health checks.
+
+name = "starter-stage3"
+provider = local
+
+workloads {
+  api {
+    runtime = oci
+    image = "localhost/starter-app:dev"
+    replicas = 1
+    ports { http = 8080 }
+
+    env {
+      APP_ENV = "local"
+      GREETING = "hello from desk (stage 3)"
+    }
+
+    health {
+      kind = "http"
+      path = "/healthz"
+      port = 8080
+      interval = 10s
+      timeout = 2s
+      unhealthy_after = 3
+    }
+  }
+}

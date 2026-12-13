@@ -1,0 +1,17 @@
+//@schema $draw/recipe
+// Stage 2 — Add `draw`: package app/server.py into a non-root OCI image.
+
+name = "starter-app"
+target = oci
+context = "../../app"
+tags = ["localhost/starter-app:dev"]
+from = "docker.io/library/python:3.12-alpine"
+user = "65532:65532"
+workdir = "/app"
+
+copy = [
+  { src = "server.py", dst = "/app/server.py", chown = "65532:65532" },
+]
+
+expose = 8080
+cmd = ["python3", "/app/server.py"]

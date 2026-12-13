@@ -1,10 +1,14 @@
-# Runtime state & local build outputs
+# Runtime state & local dev directories
 .dam/
 .desk/
+.desk-dev/
 .dial/
+.dial-dev/
 .door/
+.door-dev/
 .draw/
 .deck/
+.deck-dev/
 __pycache__/
 *.pyc
 

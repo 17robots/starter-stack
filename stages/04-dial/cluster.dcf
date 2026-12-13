@@ -1,0 +1,48 @@
+//@schema $desk/cluster
+// Stage 4 — Add `dial`: keep secrets out of plaintext config using `dial://` references
+// and enforce non-root / read-only-rootfs admission policies.
+
+name = "starter-stage4"
+provider = local
+
+policies {
+  require_non_root = true
+  require_read_only_rootfs = true
+  require_no_new_privileges = true
+  forbid_host_network = true
+}
+
+workloads {
+  api {
+    runtime = oci
+    image = "localhost/starter-app:dev"
+    replicas = 1
+    ports { http = 8080 }
+
+    env {
+      APP_ENV = "local"
+      GREETING = "hello from desk + dial (stage 4)"
+    }
+
+    // Resolved from `dial` at runtime — never stored in git or plaintext config.
+    secrets {
+      APP_SECRET = "dial://app/signing_secret"
+    }
+
+    security {
+      run_as_non_root = true
+      read_only_rootfs = true
+      no_new_privileges = true
+      drop_caps = ["ALL"]
+    }
+
+    health {
+      kind = "http"
+      path = "/healthz"
+      port = 8080
+      interval = 10s
+      timeout = 2s
+      unhealthy_after = 3
+    }
+  }
+}

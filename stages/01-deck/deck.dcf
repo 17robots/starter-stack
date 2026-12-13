@@ -1,0 +1,18 @@
+//@schema $deck/deck.schema.dcf
+// Stage 1 — Just `deck`: replace a Makefile/justfile with two everyday recipes.
+// No servers, no containers, no cloud accounts.
+
+shell = [bash, "-euo", pipefail, "-c"]
+default = test
+
+recipes {
+  dev {
+    doc = "Run starter-app locally on http://127.0.0.1:8080"
+    cmd = [python3, "../../app/server.py"]
+  }
+
+  test {
+    doc = "Run the app's unit tests"
+    cmd = [python3, "-m", unittest, discover, "-s", "../../app", "-v"]
+  }
+}

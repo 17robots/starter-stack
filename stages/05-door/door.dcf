@@ -1,0 +1,29 @@
+//@schema $door/config
+// Stage 5 — Add `door`: zero-trust gateway with audited browser & CLI access
+// and break-glass approval for the control plane.
+
+name = "starter-stage5"
+
+roles {
+  admin { subjects = ["admin"] }
+  dev   { subjects = ["admin", "dev"] }
+}
+
+targets {
+  "starter-app" {
+    protocol = http
+    address = "127.0.0.1:8080"
+    description = "Starter HTTP service (open in browser via /app/starter-app or door connect)"
+    allowed_roles = [admin, dev]
+    record_session = true
+  }
+
+  "desk-api" {
+    protocol = http
+    address = "127.0.0.1:7443"
+    description = "Desk control plane (requires break-glass JIT approval)"
+    allowed_roles = [admin]
+    require_approval = true
+    record_session = true
+  }
+}

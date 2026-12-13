@@ -1,50 +1,98 @@
-# starter-stack
+# 17robots starter-stack
 
-A minimal, readable reference repository showing the standard project layout for all seven **17robots** tools working together:
+[![ci](https://github.com/17robots/starter-stack/actions/workflows/ci.yml/badge.svg)](https://github.com/17robots/starter-stack/actions/workflows/ci.yml)
 
-```text
-starter-stack/
-├── mise.toml + mise.lock          # pins exact signed releases of all 7 tools
-├── deck.dcf                       # single entry point: local commands + gated deploy pipeline
-├── app/                           # tiny zero-dep Python HTTP service + unit tests
-├── images/app.image.dcf           # draw: OCI container recipe
-├── secrets/app.secrets.example.dcf# dial/dcf: secret layout (plaintext ignored by git)
-├── infra/
-│   ├── stack.dcf                  # dam: wires draw -> dial -> desk + door -> workloads
-│   ├── policy.dcf                 # dam: Policy-as-Code guardrails
-│   └── stack.test.dcf             # dam test: offline plan/apply tests with mocked providers
-├── access/door.dcf                # door: zero-trust roles & private targets
-└── cluster/cluster.dcf            # desk: admission policies + workload manifest
-```
+A runnable, progressive reference repository for the **[17robots](https://17robots.github.io/)** infrastructure suite (`dcf`, `deck`, `draw`, `desk`, `dial`, `door`, `dam`).
 
-## Quick start
+Start with **one 15-line file** to run and test a tiny HTTP service, then layer in one tool at a time until you reach the full declarative, policy-checked, zero-trust stack in the repository root.
+
+---
+
+## Start Simple → Build Up (`stages/`)
+
+Every stage uses the exact same zero-dependency Python service ([`app/server.py`](app/server.py)). Stop at whichever stage matches what you need:
+
+| Stage | Tools Added | What It Solves | Guide |
+| :--- | :--- | :--- | :--- |
+| **1. Tasks** | [`deck`](https://17robots.github.io/deck/) | Replace `Makefile` / `justfile` with schema-checked recipes (`dev`, `test`) | [stages/01-deck](stages/01-deck/README.md) |
+| **2. Image** | + [`draw`](https://17robots.github.io/draw/) | Package the app into a reproducible, non-root OCI image (no Dockerfile) | [stages/02-draw](stages/02-draw/README.md) |
+| **3. Runtime** | + [`desk`](https://17robots.github.io/desk/) | Run replicas with `/healthz` checks, live logs, and a built-in web console | [stages/03-desk](stages/03-desk/README.md) |
+| **4. Secrets** | + [`dial`](https://17robots.github.io/dial/) | Inject `dial://app/signing_secret` at runtime + enforce non-root admission policies | [stages/04-dial](stages/04-dial/README.md) |
+| **5. Access** | + [`door`](https://17robots.github.io/door/) | Audited browser (`/app/starter-app`) & tunnel access + break-glass admin approval | [stages/05-door](stages/05-door/README.md) |
+| **6. Full Stack** | + [`dam`](https://17robots.github.io/dam/) | Declarative IaC wiring every tool + policy guardrails + offline tests + gated `deploy` | [stages/06-full-stack](stages/06-full-stack/README.md) |
+
+---
+
+## 30-Second Quick Start
+
+Requires [mise](https://mise.jdx.dev/) (Linux `x86_64`/`aarch64` or Apple Silicon macOS):
 
 ```bash
-# Trust and install the pinned 17robots tools
+git clone https://github.com/17robots/starter-stack.git
+cd starter-stack
+
+# Install exact signed releases pinned in mise.toml + mise.lock
 mise trust && mise install
 
-# List every local and pipeline recipe
+# See every local & pipeline recipe
 mise exec -- deck list
 
-# Validate every .dcf file, schema, and policy across all 7 tools
+# Validate every .dcf file, schema, and policy (root + all 5 progression stages)
 mise exec -- deck run validate
 
-# Run app unit tests + offline dam plan/apply tests (no servers or cloud accounts needed)
+# Run app unit tests + offline mocked dam plan/apply tests (zero servers or cloud needed)
 mise exec -- deck run test
 
-# Inspect the resource dependency graph (draw -> dial -> desk + door -> workloads)
+# Print the full resource dependency DAG
 mise exec -- deck run graph
 
-# Run the HTTP app locally on http://127.0.0.1:8080
+# Run starter-app locally on http://127.0.0.1:8080
 mise exec -- deck run dev
 ```
 
-## How the pieces connect
+---
 
-1. **`images/app.image.dcf` (`draw`)** packages `app/server.py` into a non-root OCI image.
-2. **`infra/stack.dcf` (`dam`)** declares the whole platform using first-class provider kinds (`draw.image`, `dial.server`, `dial.transit_key`, `dial.kv_secret`, `dial.token`, `desk.control_plane`, `desk.agent`, `door.server`, `door.target`, `desk.apply`).
-   - Omit `host` to run locally; add `host`/`user`/`key` to run over SSH as systemd services.
-   - `dial.kv_secret` generates `app/signing_secret` inside `dial` and `dial.token` mints a least-privilege ephemeral token for `desk` — zero plaintext secrets in `dam` state.
-3. **`access/door.dcf` (`door`)** puts `starter-app` and `desk-api` behind audited zero-trust tunnels (`desk-api` requires break-glass approval).
-4. **`cluster/cluster.dcf` (`desk`)** runs the container with non-root/read-only-rootfs admission policies and resolves `APP_SECRET = "dial://app/signing_secret"` from `dial` at runtime.
-5. **`deck.dcf` (`deck`)** gives you one CLI for local tasks (`validate`, `test`, `dev`, `graph`) and gated deployments (`deploy` runs `validate` → `dam plan` → approval gate → `dam apply`).
+## Full Repository Layout (Stage 6)
+
+```text
+starter-stack/
+├── mise.toml + mise.lock           # exact signed releases + sha256 + GitHub attestations
+├── deck.dcf                        # local tasks + approval-gated `deploy` pipeline
+├── app/                            # tiny zero-dep Python HTTP service + unit tests
+├── stages/                         # step-by-step progression (Stage 1 -> Stage 6)
+│   ├── 01-deck/                    #   1 tool: deck.dcf only
+│   ├── 02-draw/                    #   + OCI image recipe
+│   ├── 03-desk/                    #   + Desk workload manifest
+│   ├── 04-dial/                    #   + Dial runtime secrets + admission policy
+│   ├── 05-door/                    #   + Door zero-trust gateway & browser launcher
+│   └── 06-full-stack/              #   guide to the root declarative stack
+├── images/app.image.dcf            # draw: full OCI container recipe with verify/healthcheck
+├── secrets/app.secrets.example.dcf # dial/dcf: secret layout (plaintext ignored by git)
+├── infra/
+│   ├── stack.dcf                   # dam: wires draw -> dial -> desk + door -> workloads
+│   ├── policy.dcf                  # dam: Policy-as-Code guardrails
+│   └── stack.test.dcf              # dam test: offline mocked plan/apply tests
+├── access/door.dcf                 # door: zero-trust roles & private targets
+└── cluster/cluster.dcf             # desk: hardened workload manifest + admission policies
+```
+
+## How the Full Stack Connects
+
+```mermaid
+flowchart LR
+  deck["deck<br/>validate · approve · deploy"] --> dam["dam<br/>infra/stack.dcf"]
+  dam --> draw["draw.image<br/>starter-app OCI"]
+  dam --> dial["dial.server<br/>KMS + signing_secret + token"]
+  dial --> desk["desk.control_plane + agent<br/>cluster/cluster.dcf"]
+  draw --> desk
+  dial --> door["door.server + target<br/>access/door.dcf"]
+  door -. "audited /app/starter-app & tunnels" .-> desk
+```
+
+- **Local vs remote servers**: [`infra/stack.dcf`](infra/stack.dcf) omits `host` on `dial.server`, `desk.control_plane`, `desk.agent`, and `door.server` so it runs locally. Add `host`, `user`, and `key` (or cloud resources like `do.*` / `aws.*`) to install and manage them over SSH as systemd services.
+- **Zero plaintext secrets in state**: `dial.kv_secret` generates `app/signing_secret` inside `dial`, `dial.token` mints a least-privilege ephemeral token for `desk`, and `cluster/cluster.dcf` resolves `APP_SECRET = "dial://app/signing_secret"` at runtime.
+
+## Suite Links & Docs
+
+- Hub: [17robots.github.io](https://17robots.github.io/)
+- Docs: [dcf](https://17robots.github.io/dcf/) · [deck](https://17robots.github.io/deck/) · [draw](https://17robots.github.io/draw/) · [desk](https://17robots.github.io/desk/) · [dial](https://17robots.github.io/dial/) · [door](https://17robots.github.io/door/) · [dam](https://17robots.github.io/dam/)
