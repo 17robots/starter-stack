@@ -26,7 +26,7 @@ Every stage uses the exact same zero-dependency Python service ([`app/server.py`
 
 ## 30-Second Quick Start
 
-Requires [mise](https://mise.jdx.dev/) (Linux `x86_64`/`aarch64` or Apple Silicon macOS — don't use `mise`? See [direct tarball install](https://17robots.github.io/install/#direct-download-no-mise-required)):
+Requires [mise](https://mise.jdx.dev/) (Linux `x86_64`/`aarch64` or Apple Silicon macOS — prefer Homebrew or `curl`? See [`brew tap 17robots/tap`](https://github.com/17robots/homebrew-tap) or [`install.sh`](https://17robots.github.io/docs/install.html#one-shot-verified-installer-no-mise-or-brew-required)):
 
 ```bash
 git clone https://github.com/17robots/starter-stack.git
@@ -117,6 +117,18 @@ flowchart LR
 | Who can access which private targets | [`access/door.dcf`](access/door.dcf) | `door` |
 | **Where** the platform runs & how tools wire together | [`infra/stack.dcf`](infra/stack.dcf) + [`infra/policy.dcf`](infra/policy.dcf) | **`dam`** |
 | Everyday dev commands & gated deploy pipelines | [`deck.dcf`](deck.dcf) | `deck` |
+
+## Built-In Web Consoles (`kit/ui`)
+
+Every server tool (`desk`, `door`, `dial`, `deck`) ships an embedded web console at `/ui` with **Simple | Full** mode, **Dark / Light / Warm** themes, and a live **17robots suite** sidebar switcher:
+
+| Desk (Workloads, SSE Logs & Rollouts) | Door (Targets, JIT Approvals & App Launcher) |
+| :---: | :---: |
+| ![Desk Web Console](docs/screenshots/desk.png) | ![Door Web Console](docs/screenshots/door.png) |
+
+| Dial (App Secrets, KMS, PKI & 2FA Vault) | Deck (Zero-JS Stacks & Approval Gates) |
+| :---: | :---: |
+| ![Dial Web Console](docs/screenshots/dial.png) | ![Deck Web Console](docs/screenshots/deck.png) |
 
 ## Suite Links & Docs
 
