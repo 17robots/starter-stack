@@ -20,6 +20,7 @@ Every stage uses the exact same zero-dependency Python service ([`app/server.py`
 | **4. Secrets** | + [`dial`](https://17robots.github.io/dial/) | Inject `dial://app/signing_secret` at runtime + enforce non-root admission policies | [stages/04-dial](stages/04-dial/README.md) |
 | **5. Access** | + [`door`](https://17robots.github.io/door/) | Audited browser (`/app/starter-app`) & tunnel access + break-glass admin approval | [stages/05-door](stages/05-door/README.md) |
 | **6. IaC & Full Stack** | + [`dam`](https://17robots.github.io/dam/) | Minimal standalone `dam` stack + full declarative IaC wiring every tool, policy guardrails & gated `deploy` | [stages/06-dam](stages/06-dam/README.md) |
+| **7. Cloud Production** | + **AWS, Cloudflare & SSH** | Everything outside `desk` (VPC, RDS Postgres, S3, ECR, IAM, DNS, EC2 VMs, host sysctl) + SSH-installed `dial`/`desk`/`door` | [stages/07-cloud-production](stages/07-cloud-production/README.md) |
 
 ---
 
@@ -65,7 +66,8 @@ starter-stack/
 │   ├── 03-desk/                    #   + Desk workload manifest
 │   ├── 04-dial/                    #   + Dial runtime secrets + admission policy
 │   ├── 05-door/                    #   + Door zero-trust gateway & browser launcher
-│   └── 06-dam/                     #   + minimal standalone dam stack & full-stack guide
+│   ├── 06-dam/                     #   + minimal standalone dam stack & full-stack guide
+│   └── 07-cloud-production/        #   + AWS/Cloudflare/SSH infra outside desk -> dial/desk/door/app
 ├── images/app.image.dcf            # draw: full OCI container recipe with verify/healthcheck
 ├── secrets/app.secrets.example.dcf # dial/dcf: secret layout (plaintext ignored by git)
 ├── infra/

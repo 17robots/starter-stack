@@ -1,0 +1,96 @@
+//@schema $dam/test
+// Offline mocked tests for Stage 7 (cloud production stack).
+// Proves every cloud -> SSH -> dial -> desk -> door -> workloads reference and policy
+// converges cleanly with zero real AWS or Cloudflare accounts.
+
+stack = "./stack.dcf"
+
+mock_providers {
+  aws {
+    defaults {
+      vpc              { vpc_id = "vpc-mock001" }
+      internet_gateway { igw_id = "igw-mock001" }
+      subnet           { subnet_id = "subnet-mock001" }
+      route_table      { route_table_id = "rtb-mock001" }
+      security_group   { group_id = "sg-mock001" }
+      rds_instance     { endpoint = "starter-prod-pg.mock.us-east-1.rds.amazonaws.com" }
+      s3_bucket        { bucket = "starter-prod-uploads-example" }
+      ecr_repository   { repository_uri = "123456789012.dkr.ecr.us-east-1.amazonaws.com/starter-app" }
+      iam_role         { name = "starter-prod-node-role", arn = "arn:aws:iam::123456789012:role/starter-prod-node-role" }
+      iam_role_policy  { ok = true }
+      ec2_instance     { instance_id = "i-mock001", public_ip = "203.0.113.10", private_ip = "10.40.1.20" }
+    }
+  }
+  cloudflare {
+    defaults {
+      dns_record { id = "cf-rec-mock001" }
+    }
+  }
+  ssh {
+    defaults {
+      file { sha256 = "mock-sysctl-sha256" }
+    }
+  }
+  draw {
+    defaults {
+      image { image = "localhost/starter-app:dev", digest = "sha256:mockprod" }
+    }
+  }
+  dial {
+    defaults {
+      server      { addr = "http://10.40.1.20:8200", root_token = "mock-prod-dial-root" }
+      transit_key { name = "desk-root" }
+      kv_secret   { version = 1, value = "mock-generated-csprng-secret" }
+      token       { token = "mock-prod-desk-token" }
+    }
+  }
+  desk {
+    defaults {
+      control_plane { addr = "http://10.40.1.20:7443", token = "mock-prod-desk-admin" }
+      agent         { status = "ready" }
+      apply         { applied = true }
+    }
+  }
+  door {
+    defaults {
+      server { addr = "http://10.40.1.20:9200", admin_token = "mock-prod-door-admin" }
+      target { name = "prod-postgres" }
+    }
+  }
+}
+
+runs {
+  plan_fresh {
+    command = plan
+    assert = [
+      { value = "${plan.vpc.action}",                  condition { in = ["create"] }, message = "VPC created" },
+      { value = "${plan.postgres.action}",             condition { in = ["create"] }, message = "managed RDS created" },
+      { value = "${plan.uploads_bucket.action}",       condition { in = ["create"] }, message = "S3 bucket created" },
+      { value = "${plan.app_dns.action}",              condition { in = ["create"] }, message = "Cloudflare DNS created" },
+      { value = "${plan.worker_sysctl.action}",        condition { in = ["create"] }, message = "host sysctl applied over SSH" },
+      { value = "${plan.desk_cp.action}",              condition { in = ["create"] }, message = "desk control plane installed on VM" },
+      { value = "${plan.door_postgres_target.action}", condition { in = ["create"] }, message = "break-glass RDS target registered in door" },
+      { value = "${plan.workloads.action}",            condition { in = ["create"] }, message = "desk manifest applied last" },
+    ]
+  }
+
+  apply_cloud {
+    assert = [
+      { value = "${output.app_url}",      condition { in = ["https://app.example.com"] } },
+      { value = "${output.cp_public_ip}", condition { in = ["203.0.113.10"] } },
+      { value = "${output.rds_endpoint}", condition { in = ["starter-prod-pg.mock.us-east-1.rds.amazonaws.com"] } },
+      { value = "${output.s3_bucket}",    condition { in = ["starter-prod-uploads-example"] } },
+      { value = "${ref.door_postgres_target.require_approval}", condition { in = ["true"] } },
+      { value = "${ref.desk_worker.enforce_netpol}",            condition { in = ["true"] } },
+    ]
+  }
+
+  replan_clean {
+    command = plan
+    assert = [
+      { value = "${plan.postgres.action}",  condition { in = ["none"] }, message = "RDS has no drift" },
+      { value = "${plan.desk_cp.action}",   condition { in = ["none"] }, message = "Desk CP has no drift" },
+      { value = "${plan.workloads.action}", condition { in = ["none"] }, message = "Workloads stay converged" },
+    ]
+  }
+}

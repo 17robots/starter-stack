@@ -58,4 +58,4 @@ mise exec -- deck run graph
 ### Going from local to real servers
 In [`infra/stack.dcf`](../../infra/stack.dcf), `dial.server`, `desk.control_plane`, `desk.agent`, and `door.server` omit `host` so they run locally. Add `host`, `user`, and `key` (or swap in `do.*` / `aws.*` resources) and `dam` installs and manages them over SSH as systemd services.
 
-**Previous:** [← Stage 5 (`door`)](../05-door/README.md) · **Back to top:** [Repository README](../../README.md)
+**Previous:** [← Stage 5 (`door`)](../05-door/README.md) · **Next:** [Stage 7 — Cloud Production (VPC, RDS, S3, DNS, VMs, SSH → `desk`) →](../07-cloud-production/README.md)

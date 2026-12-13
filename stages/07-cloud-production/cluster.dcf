@@ -1,0 +1,79 @@
+//@schema $desk/cluster
+// Stage 7 — Production Desk cluster manifest applied by stages/07-cloud-production/stack.dcf.
+// Notice what is NOT here: no VPCs, no RDS creation, no S3 buckets, no DNS, no host sysctls.
+// `dam` provisions all of those and stores the resulting connection info in `dial`, so this
+// file stays purely about running the app container safely.
+
+name = "starter-prod"
+provider = local
+
+network {
+  ingress_port = 8080
+  dns_domain = "starter.prod.internal"
+  mesh = false
+}
+
+namespaces = ["app"]
+
+policies {
+  require_non_root = true
+  require_read_only_rootfs = true
+  require_no_new_privileges = true
+  forbid_host_network = true
+  max_replicas_per_workload = 6
+}
+
+workloads {
+  api {
+    namespace = "app"
+    runtime = oci
+    image = "localhost/starter-app:dev"
+    replicas = 2
+    ports { http = 8080 }
+
+    env {
+      APP_ENV = "prod"
+      GREETING = "hello from 17robots cloud production"
+    }
+
+    // Generated inside `dial` by `dam` (zero plaintext secrets in git, inputs, or dam state).
+    // Non-secret cloud coordinates (DB_HOST, UPLOADS_BUCKET) are forwarded by `desk.apply`.
+    secrets {
+      APP_SECRET = "dial://app/signing_secret"
+      DB_PASSWORD = "dial://app/db_password"
+    }
+
+    resources {
+      cpu_millicores = 500
+      memory = 256MiB
+    }
+
+    security {
+      run_as_non_root = true
+      read_only_rootfs = true
+      no_new_privileges = true
+      pids_limit = 128
+      drop_caps = ["ALL"]
+    }
+
+    health {
+      kind = "http"
+      path = "/healthz"
+      port = 8080
+      interval = 10s
+      timeout = 2s
+      unhealthy_after = 3
+    }
+
+    rollout {
+      strategy = rolling
+      max_surge = 1
+      drain_timeout = 15s
+      ready_timeout = 60s
+    }
+
+    labels {
+      tier = "app"
+    }
+  }
+}

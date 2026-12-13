@@ -44,6 +44,9 @@ recipes {
           dcf check stages/04-dial/cluster.dcf
           dcf check stages/05-door/door.dcf
           dcf check stages/06-dam/stack.dcf
+          dcf check stages/07-cloud-production/stack.dcf
+          dcf check stages/07-cloud-production/cluster.dcf
+          dcf check stages/07-cloud-production/stack.test.dcf
         """
       }
       draw_recipes {
@@ -65,15 +68,23 @@ recipes {
           desk validate stages/03-desk/cluster.dcf
           desk validate stages/04-dial/cluster.dcf
           desk policy check stages/04-dial/cluster.dcf
+          desk validate stages/07-cloud-production/cluster.dcf
+          desk policy check stages/07-cloud-production/cluster.dcf
         """
       }
       dam_stacks {
         sh = """
           dam validate infra/stack.dcf
           dam validate stages/06-dam/stack.dcf
+          dam validate stages/07-cloud-production/stack.dcf
         """
       }
-      dam_policy { cmd = [dam, policy, check, "infra/stack.dcf", "--policy", "infra/policy.dcf"] }
+      dam_policy {
+        sh = """
+          dam policy check infra/stack.dcf --policy infra/policy.dcf
+          dam policy check stages/07-cloud-production/stack.dcf --policy infra/policy.dcf
+        """
+      }
     }
   }
 
@@ -82,7 +93,12 @@ recipes {
     group = "local"
     steps {
       app_unit { cmd = [python3, "-m", unittest, discover, "-s", app, "-v"] }
-      infra_mock { cmd = [dam, test, "infra/stack.test.dcf"] }
+      infra_mock {
+        sh = """
+          dam test infra/stack.test.dcf
+          dam test stages/07-cloud-production/stack.test.dcf
+        """
+      }
     }
   }
 

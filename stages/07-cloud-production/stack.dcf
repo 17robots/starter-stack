@@ -1,0 +1,337 @@
+//@schema $dam/stack
+// Stage 7 — Full Cloud Production Stack (AWS + Cloudflare + SSH + 17robots).
+//
+// Shows everything `dam` provisions OUTSIDE of `desk` (VPC, firewalls, VMs, managed RDS
+// PostgreSQL, S3 bucket, ECR registry, IAM, DNS, host sysctl) AND how `dam` then installs
+// `dial`, `desk`, and `door` onto those VMs over SSH, bridges cloud outputs into `dial`
+// secrets, and hands the container workloads off to `desk.apply`.
+//
+// Validated & tested offline via `dam test stages/07-cloud-production/stack.test.dcf`
+// (no real cloud account is touched unless you explicitly run `dam apply`).
+
+name = "starter-cloud-prod"
+
+inputs {
+  region { type = string, default = "us-east-1" }
+  domain { type = string, default = "app.example.com" }
+  cloudflare_zone_id { type = string, default = "00000000000000000000000000000000" }
+  ami_id { type = string, default = "ami-0123456789abcdef0" }
+  ssh_key_name { type = string, default = "starter-ops" }
+  ssh_user { type = string, default = "ubuntu" }
+  ssh_key_path { type = string, default = "~/.ssh/id_ed25519" }
+}
+
+resources {
+  // ── 1. Cloud Network (outside desk) ─────────────────────────────────────────
+  // VPC, subnet, internet gateway, routing, and security group.
+  // Notice: ZERO public SSH (22) or Postgres (5432) rules — operators use `door`.
+
+  vpc {
+    kind = aws.vpc
+    name = "starter-prod-vpc"
+    cidr_block = "10.40.0.0/16"
+    enable_dns_hostnames = true
+    enable_dns_support = true
+    region = "${input.region}"
+  }
+
+  igw {
+    kind = aws.internet_gateway
+    name = "starter-prod-igw"
+    vpc_id = "${ref.vpc.vpc_id}"
+    region = "${input.region}"
+  }
+
+  subnet_a {
+    kind = aws.subnet
+    name = "starter-prod-subnet-a"
+    vpc_id = "${ref.vpc.vpc_id}"
+    cidr_block = "10.40.1.0/24"
+    availability_zone = "${input.region}a"
+    map_public_ip_on_launch = true
+    region = "${input.region}"
+  }
+
+  routes {
+    kind = aws.route_table
+    name = "starter-prod-public-rt"
+    vpc_id = "${ref.vpc.vpc_id}"
+    destination_cidr = "0.0.0.0/0"
+    gateway_id = "${ref.igw.igw_id}"
+    subnet_id = "${ref.subnet_a.subnet_id}"
+    region = "${input.region}"
+  }
+
+  edge_sg {
+    kind = aws.security_group
+    name = "starter-prod-edge-sg"
+    description = "HTTPS ingress + Door tunnel only; internal VPC traffic between nodes"
+    vpc_id = "${ref.vpc.vpc_id}"
+    region = "${input.region}"
+    ingress = [
+      { protocol = "tcp", port = 443,  cidr = "0.0.0.0/0",  description = "Public HTTPS" },
+      { protocol = "tcp", port = 9202, cidr = "0.0.0.0/0",  description = "Door zero-trust tunnel" },
+      { protocol = "tcp", port = 7443, cidr = "10.40.0.0/16", description = "Desk agent -> control plane" },
+      { protocol = "tcp", port = 8200, cidr = "10.40.0.0/16", description = "Dial KMS/secrets inside VPC" },
+    ]
+    egress = [
+      { protocol = "all", cidr = "0.0.0.0/0", description = "Outbound updates & registries" },
+    ]
+  }
+
+  // ── 2. Managed Cloud Services (things that do NOT live inside desk containers) ─
+  // Managed RDS Postgres (prevent_destroy!), S3 object storage, private ECR registry, IAM.
+
+  postgres {
+    kind = aws.rds_instance
+    identifier = "starter-prod-pg"
+    engine = "postgres"
+    instance_class = "db.t4g.micro"
+    allocated_storage = 20
+    master_username = "starter"
+    master_password = "${ref.db_password.value}"
+    region = "${input.region}"
+    sensitive = [master_password]
+    lifecycle {
+      create_before_destroy = true
+      // Enable `prevent_destroy = true` for live production (left off here so `dam test` can tear down its mock state).
+      postcondition {
+        value = "${self.endpoint}"
+        condition { min_length = 1 }
+        message = "RDS instance must expose an endpoint"
+      }
+    }
+  }
+
+  uploads_bucket {
+    kind = aws.s3_bucket
+    bucket = "starter-prod-uploads-example"
+    region = "${input.region}"
+  }
+
+  app_registry {
+    kind = aws.ecr_repository
+    name = "starter-app"
+    image_tag_mutability = "IMMUTABLE"
+    scan_on_push = true
+    region = "${input.region}"
+  }
+
+  node_role {
+    kind = aws.iam_role
+    name = "starter-prod-node-role"
+    description = "Least-privilege S3 uploads & ECR pull role for Desk nodes"
+    assume_role_policy = "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"},\"Action\":\"sts:AssumeRole\"}]}"
+    region = "${input.region}"
+  }
+
+  node_role_policy {
+    kind = aws.iam_role_policy
+    role_name = "${ref.node_role.name}"
+    policy_name = "starter-uploads-rw"
+    policy = "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\",\"s3:PutObject\",\"s3:ListBucket\"],\"Resource\":[\"arn:aws:s3:::${ref.uploads_bucket.bucket}\",\"arn:aws:s3:::${ref.uploads_bucket.bucket}/*\"]}]}"
+    region = "${input.region}"
+  }
+
+  // ── 3. Cloud Compute VMs & Edge DNS (the machines desk runs ON) ──────────────
+
+  cp_vm {
+    kind = aws.ec2_instance
+    name = "starter-prod-cp"
+    ami = "${input.ami_id}"
+    instance_type = "t4g.small"
+    subnet_id = "${ref.subnet_a.subnet_id}"
+    security_group_ids = ["${ref.edge_sg.group_id}"]
+    associate_public_ip = true
+    key_name = "${input.ssh_key_name}"
+    metadata_options { http_tokens = "required" }
+    root_volume { size_gb = 30, type = "gp3", encrypted = true }
+    region = "${input.region}"
+    depends_on = ["routes"]
+  }
+
+  worker_vm {
+    kind = aws.ec2_instance
+    name = "starter-prod-worker-1"
+    ami = "${input.ami_id}"
+    instance_type = "t4g.medium"
+    subnet_id = "${ref.subnet_a.subnet_id}"
+    security_group_ids = ["${ref.edge_sg.group_id}"]
+    associate_public_ip = false
+    key_name = "${input.ssh_key_name}"
+    metadata_options { http_tokens = "required" }
+    root_volume { size_gb = 40, type = "gp3", encrypted = true }
+    region = "${input.region}"
+    depends_on = ["routes"]
+  }
+
+  app_dns {
+    kind = cloudflare.dns_record
+    zone_id = "${input.cloudflare_zone_id}"
+    name = "${input.domain}"
+    type = "A"
+    content = "${ref.cp_vm.public_ip}"
+    proxied = true
+    ttl = 1
+  }
+
+  // ── 4. Host OS Preparation (outside containers) ─────────────────────────────
+  // Kernel tuning / OS files that containers cannot set themselves.
+
+  worker_sysctl {
+    kind = ssh.file
+    host = "${ref.worker_vm.private_ip}"
+    user = "${input.ssh_user}"
+    key = "${input.ssh_key_path}"
+    sudo = true
+    path = "/etc/sysctl.d/99-starter.conf"
+    mode = "0644"
+    content = "net.core.somaxconn = 4096\nvm.max_map_count = 262144\n"
+    reload_cmd = "sysctl --system"
+  }
+
+  // ── 5. 17robots Control Plane Installed onto the Provisioned VMs ────────────
+  // Setting `host` switches dial/desk/door from local processes to systemd units over SSH.
+  // Cloud outputs (RDS endpoint, S3 bucket) are bridged into `dial` so `desk` workloads
+  // consume them via `dial://app/...` with zero plaintext secrets in git or dam state.
+
+  app_image {
+    kind = draw.image
+    recipe = "../../images/app.image.dcf"
+    version = "0.13.6"
+    depends_on = ["app_registry"]
+  }
+
+  dial {
+    kind = dial.server
+    host = "${ref.cp_vm.private_ip}"
+    user = "${input.ssh_user}"
+    key = "${input.ssh_key_path}"
+    name = "prod-dial"
+    bind = "0.0.0.0"
+    port = 8200
+    version = "0.4.7"
+  }
+
+  dial_kms {
+    kind = dial.transit_key
+    name = "desk-root"
+    addr = "${ref.dial.addr}"
+    token = "${ref.dial.root_token}"
+  }
+
+  app_signing_secret {
+    kind = dial.kv_secret
+    namespace = "app"
+    path = "signing_secret"
+    generate = true
+    length = 32
+    addr = "${ref.dial.addr}"
+    token = "${ref.dial.root_token}"
+  }
+
+  db_password {
+    kind = dial.kv_secret
+    namespace = "app"
+    path = "db_password"
+    generate = true
+    length = 32
+    addr = "${ref.dial.addr}"
+    token = "${ref.dial.root_token}"
+  }
+
+  desk_dial_token {
+    kind = dial.token
+    subject = "prod-desk"
+    policies {
+      transit = ["read", "write"]
+      kv = ["read"]
+    }
+    addr = "${ref.dial.addr}"
+    token = "${ref.dial.root_token}"
+    depends_on = ["dial_kms", "app_signing_secret", "db_password"]
+  }
+
+  desk_cp {
+    kind = desk.control_plane
+    host = "${ref.cp_vm.private_ip}"
+    user = "${input.ssh_user}"
+    key = "${input.ssh_key_path}"
+    name = "prod-desk"
+    port = 7443
+    dial_addr = "${ref.dial.addr}"
+    dial_token = "${ref.desk_dial_token.token}"
+    dial_kms_key = "desk-root"
+    version = "0.28.3"
+  }
+
+  desk_worker {
+    kind = desk.agent
+    host = "${ref.worker_vm.private_ip}"
+    user = "${input.ssh_user}"
+    key = "${input.ssh_key_path}"
+    name = "prod-worker-1"
+    server = "${ref.desk_cp.addr}"
+    token = "${ref.desk_cp.token}"
+    dial_addr = "${ref.dial.addr}"
+    dial_token = "${ref.desk_dial_token.token}"
+    enforce_netpol = true
+    labels { tier = "app", az = "a" }
+    version = "0.28.3"
+    depends_on = ["worker_sysctl"]
+  }
+
+  door_gw {
+    kind = door.server
+    host = "${ref.cp_vm.private_ip}"
+    user = "${input.ssh_user}"
+    key = "${input.ssh_key_path}"
+    name = "prod-door"
+    port = 9200
+    tunnel_port = 9202
+    config = "../../access/door.dcf"
+    dial_addr = "${ref.dial.addr}"
+    version = "0.8.6"
+  }
+
+  // Zero-trust break-glass access to the managed RDS Postgres instance (no public port 5432!)
+  door_postgres_target {
+    kind = door.target
+    server = "${ref.door_gw.addr}"
+    token = "${ref.door_gw.admin_token}"
+    name = "prod-postgres"
+    protocol = "postgres"
+    address = "${ref.postgres.endpoint}:5432"
+    description = "Managed RDS PostgreSQL (break-glass approval + session recording)"
+    allowed_roles = ["admin"]
+    require_approval = true
+    record_session = true
+    max_session_secs = 1800
+  }
+
+  // ── 6. Hand Off Container Workloads to Desk ─────────────────────────────────
+  // Only runs after VPC, RDS, S3, VMs, Dial secrets, Desk control plane, and worker are ready.
+
+  workloads {
+    kind = desk.apply
+    manifest = "./cluster.dcf"
+    server = "${ref.desk_cp.addr}"
+    token = "${ref.desk_cp.token}"
+    version = "0.28.3"
+    env {
+      DB_HOST = "${ref.postgres.endpoint}"
+      UPLOADS_BUCKET = "${ref.uploads_bucket.bucket}"
+    }
+    depends_on = ["app_image", "desk_worker", "db_password"]
+  }
+}
+
+outputs {
+  app_url       = "https://${input.domain}"
+  cp_public_ip  = "${ref.cp_vm.public_ip}"
+  ecr_repo_uri  = "${ref.app_registry.repository_uri}"
+  rds_endpoint  = "${ref.postgres.endpoint}"
+  s3_bucket     = "${ref.uploads_bucket.bucket}"
+  desk_url      = "${ref.desk_cp.addr}"
+  door_url      = "${ref.door_gw.addr}"
+}
