@@ -39,3 +39,6 @@ jobs:
       - name: Verify Stage 1 standalone deck.dcf
         working-directory: stages/01-deck
         run: mise exec -- deck run test
+
+      - name: Smoke-test live 4-portal playground
+        run: mise exec -- bash scripts/demo.sh --smoke

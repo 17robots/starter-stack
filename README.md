@@ -35,6 +35,9 @@ cd starter-stack
 # Install exact signed releases pinned in mise.toml + mise.lock
 mise trust && mise install
 
+# Boot all 4 populated web consoles (Dial, Door, Desk, Deck) in 10 seconds (Ctrl-C cleans up)
+mise exec -- deck run demo
+
 # See every local & pipeline recipe
 mise exec -- deck list
 

@@ -14,6 +14,12 @@ recipes {
     cmd = [python3, "app/server.py"]
   }
 
+  demo {
+    doc = "Boot all 4 populated web consoles (Dial, Door, Desk, Deck) wired with the Suite Switcher"
+    group = "local"
+    cmd = [bash, "scripts/demo.sh"]
+  }
+
   validate {
     doc = "Validate every DCF config, schema, and policy (root full stack + all stages)"
     group = "local"
