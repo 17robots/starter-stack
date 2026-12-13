@@ -1,8 +1,30 @@
-# Stage 6 — The Full Stack (`dam` + Gated `deck`)
+# Stage 6 — Declarative Infrastructure with `dam` (and the Full Stack)
 
-**Tools used:** `dcf` + `deck` + `draw` + `dial` + `desk` + `door` + **`dam`** (all 7 tools, wired declaratively in the repository root)
+**Tools used:** `dcf` + `deck` + `draw` + `desk` + `dial` + `door` + **`dam`** (all 7 tools)
 
-In Stages 1–5 you started each tool by hand so you could see what each piece does on its own. The **repository root** puts the whole platform under declarative Infrastructure-as-Code with `dam` and an approval-gated `deck` pipeline:
+In Stages 1–5 you ran each tool by hand so you could see what each piece does on its own. Stage 6 introduces **`dam`** — first with a 15-line standalone stack you can `plan` and `apply` locally in two seconds, and then with the **complete 10-resource stack at the repository root** that wires all 6 tools together.
+
+## Part A — Try `dam` standalone (zero servers or cloud needed)
+
+[stack.dcf](stack.dcf) manages a single `local.file` with an input and an output so you can see `dam`'s plan → apply → drift/re-plan → destroy loop immediately:
+
+```bash
+cd stages/06-dam
+
+# Validate, plan, apply, and inspect outputs
+mise exec -- dam validate stack.dcf
+mise exec -- dam plan stack.dcf
+mise exec -- dam apply stack.dcf
+mise exec -- dam output --state .dam/state.db
+
+# Clean up when done (exact-plan destroy)
+mise exec -- dam plan --destroy stack.dcf --out .dam/destroy.plan
+mise exec -- dam apply .dam/destroy.plan
+```
+
+## Part B — The Complete Wired Stack (Repository Root)
+
+The repository root scales the exact same `.dcf` pattern up to manage the entire platform declaratively:
 
 | File | Role |
 | :--- | :--- |
@@ -12,16 +34,14 @@ In Stages 1–5 you started each tool by hand so you could see what each piece d
 | [`deck.dcf`](../../deck.dcf) | One CLI for everyday local recipes (`dev`, `validate`, `test`, `graph`) **and** the approval-gated `deploy` pipeline (`validate` → `dam plan` → human approval → `dam apply`). |
 | [`mise.toml`](../../mise.toml) + [`mise.lock`](../../mise.lock) | Pins exact signed releases + checksums + GitHub attestations across Linux (`x86_64`, `aarch64`) and macOS (`aarch64`). |
 
-## Try the full stack (offline, zero servers needed)
-
 ```bash
-# Validate every file, schema, and policy (root + all 5 progression stages)
+# Validate every file, schema, and policy (root + all 6 progression stages)
 mise exec -- deck run validate
 
 # Run app unit tests + offline mocked dam plan/apply tests
 mise exec -- deck run test
 
-# Inspect the full resource dependency graph
+# Inspect the full 10-resource dependency DAG
 mise exec -- deck run graph
 ```
 

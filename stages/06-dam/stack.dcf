@@ -1,0 +1,22 @@
+//@schema $dam/stack
+// Stage 6 (minimal) — Try `dam` standalone with zero servers or cloud accounts.
+// Run from this folder: `dam plan stack.dcf` then `dam apply stack.dcf`.
+
+name = "starter-stage6-mini"
+
+inputs {
+  env { type = string, default = "dev" }
+}
+
+resources {
+  app_config {
+    kind = local.file
+    path = ".dam/starter-app.env"
+    content = "APP_ENV=${input.env}\nGREETING=hello from dam (stage 6)\n"
+    mode = "0644"
+  }
+}
+
+outputs {
+  config_path = "${ref.app_config.path}"
+}

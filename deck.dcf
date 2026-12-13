@@ -43,6 +43,7 @@ recipes {
           dcf check stages/03-desk/cluster.dcf
           dcf check stages/04-dial/cluster.dcf
           dcf check stages/05-door/door.dcf
+          dcf check stages/06-dam/stack.dcf
         """
       }
       draw_recipes {
@@ -66,7 +67,12 @@ recipes {
           desk policy check stages/04-dial/cluster.dcf
         """
       }
-      dam_stack { cmd = [dam, validate, "infra/stack.dcf"] }
+      dam_stacks {
+        sh = """
+          dam validate infra/stack.dcf
+          dam validate stages/06-dam/stack.dcf
+        """
+      }
       dam_policy { cmd = [dam, policy, check, "infra/stack.dcf", "--policy", "infra/policy.dcf"] }
     }
   }

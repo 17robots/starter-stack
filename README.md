@@ -19,7 +19,7 @@ Every stage uses the exact same zero-dependency Python service ([`app/server.py`
 | **3. Runtime** | + [`desk`](https://17robots.github.io/desk/) | Run replicas with `/healthz` checks, live logs, and a built-in web console | [stages/03-desk](stages/03-desk/README.md) |
 | **4. Secrets** | + [`dial`](https://17robots.github.io/dial/) | Inject `dial://app/signing_secret` at runtime + enforce non-root admission policies | [stages/04-dial](stages/04-dial/README.md) |
 | **5. Access** | + [`door`](https://17robots.github.io/door/) | Audited browser (`/app/starter-app`) & tunnel access + break-glass admin approval | [stages/05-door](stages/05-door/README.md) |
-| **6. Full Stack** | + [`dam`](https://17robots.github.io/dam/) | Declarative IaC wiring every tool + policy guardrails + offline tests + gated `deploy` | [stages/06-full-stack](stages/06-full-stack/README.md) |
+| **6. IaC & Full Stack** | + [`dam`](https://17robots.github.io/dam/) | Minimal standalone `dam` stack + full declarative IaC wiring every tool, policy guardrails & gated `deploy` | [stages/06-dam](stages/06-dam/README.md) |
 
 ---
 
@@ -65,7 +65,7 @@ starter-stack/
 │   ├── 03-desk/                    #   + Desk workload manifest
 │   ├── 04-dial/                    #   + Dial runtime secrets + admission policy
 │   ├── 05-door/                    #   + Door zero-trust gateway & browser launcher
-│   └── 06-full-stack/              #   guide to the root declarative stack
+│   └── 06-dam/                     #   + minimal standalone dam stack & full-stack guide
 ├── images/app.image.dcf            # draw: full OCI container recipe with verify/healthcheck
 ├── secrets/app.secrets.example.dcf # dial/dcf: secret layout (plaintext ignored by git)
 ├── infra/
