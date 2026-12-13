@@ -4,8 +4,8 @@
 [tools]
 "github:17robots/dcf"  = "0.15.0"
 "github:17robots/draw" = "0.13.6"
-"github:17robots/dial" = "0.4.7"
+"github:17robots/dial" = "0.4.8"
 "github:17robots/dam"  = "0.32.5"
-"github:17robots/door" = "0.8.6"
-"github:17robots/desk" = "0.28.3"
-"github:17robots/deck" = "0.3.4"
+"github:17robots/door" = "0.8.7"
+"github:17robots/desk" = "0.28.4"
+"github:17robots/deck" = "0.3.5"
