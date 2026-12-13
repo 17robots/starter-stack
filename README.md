@@ -76,21 +76,45 @@ starter-stack/
 └── cluster/cluster.dcf             # desk: hardened workload manifest + admission policies
 ```
 
-## How the Full Stack Connects
+## How the Full Stack Connects (and Where `dam` Fits)
+
+It helps to think of the suite in three layers:
+
+1. **The specialists** — `draw` (builds images), `dial` (holds secrets & KMS), `desk` (runs containers), and `door` (zero-trust access). Each works completely standalone (Stages 2–5).
+2. **`dam` — the infrastructure & wiring layer (`infra/stack.dcf`)** — instead of starting four servers in four terminals and copy-pasting tokens between them, `dam` provisions where they run (local processes, SSH systemd hosts, or cloud VMs/VPCs on AWS, GCP, or DigitalOcean) and wires them together in dependency order via `${ref.*}` references — with state tracking, drift detection, policy guardrails (`infra/policy.dcf`), and clean teardown.
+3. **`deck` — the front door & change-control layer (`deck.dcf`)** — runs your everyday commands (`dev`, `validate`, `test`) and wraps `dam plan` → human approval → `dam apply` into a repeatable pipeline.
 
 ```mermaid
 flowchart LR
-  deck["deck<br/>validate · approve · deploy"] --> dam["dam<br/>infra/stack.dcf"]
-  dam --> draw["draw.image<br/>starter-app OCI"]
+  deck["deck (deck.dcf)<br/>validate · approve · deploy"] --> dam["dam (infra/stack.dcf)<br/>provisions & wires everything"]
+  dam --> draw["draw.image<br/>images/app.image.dcf"]
   dam --> dial["dial.server<br/>KMS + signing_secret + token"]
-  dial --> desk["desk.control_plane + agent<br/>cluster/cluster.dcf"]
-  draw --> desk
+  dial -- "ephemeral token + KMS" --> desk["desk.control_plane + agent<br/>cluster/cluster.dcf"]
+  draw -- "image ref" --> desk
   dial --> door["door.server + target<br/>access/door.dcf"]
   door -. "audited /app/starter-app & tunnels" .-> desk
 ```
 
-- **Local vs remote servers**: [`infra/stack.dcf`](infra/stack.dcf) omits `host` on `dial.server`, `desk.control_plane`, `desk.agent`, and `door.server` so it runs locally. Add `host`, `user`, and `key` (or cloud resources like `do.*` / `aws.*`) to install and manage them over SSH as systemd services.
-- **Zero plaintext secrets in state**: `dial.kv_secret` generates `app/signing_secret` inside `dial`, `dial.token` mints a least-privilege ephemeral token for `desk`, and `cluster/cluster.dcf` resolves `APP_SECRET = "dial://app/signing_secret"` at runtime.
+### What `dam` replaces vs. running Stages 2–5 by hand
+
+| Without `dam` (Stages 2–5 manually) | With `dam` (`infra/stack.dcf`) |
+| :--- | :--- |
+| Run `draw build` manually before deploying | `app_image { kind = draw.image }` builds & feeds its image ref downstream |
+| Start `dial`, create KMS key, generate secret, mint a scoped token, copy-paste it into `desk` | `dial`, `dial_kms`, `app_secret`, and `desk_dial_token` pass `${ref.*}` automatically (zero plaintext secrets in state) |
+| Start `desk` control plane + agent, wait until ready, run `desk apply` | `desk_cp` → `desk_worker` → `workloads { kind = desk.apply }` run in exact DAG order |
+| Start `door` and manually register targets | `door_gw` → `door_app_target` register and keep targets in sync |
+| Re-do every step on each server or cloud VM | Add `host`/`user`/`key` (or `aws.*`/`do.*` resources) in `infra/stack.dcf` — `dam` installs and manages systemd services over SSH |
+
+### Which file do I edit?
+
+| When you want to change… | Edit this file | Owned by |
+| :--- | :--- | :--- |
+| Application code or tests | [`app/server.py`](app/server.py) | your app |
+| How the container image is built | [`images/app.image.dcf`](images/app.image.dcf) | `draw` |
+| Workloads, replicas, health checks, security policy | [`cluster/cluster.dcf`](cluster/cluster.dcf) | `desk` |
+| Who can access which private targets | [`access/door.dcf`](access/door.dcf) | `door` |
+| **Where** the platform runs & how tools wire together | [`infra/stack.dcf`](infra/stack.dcf) + [`infra/policy.dcf`](infra/policy.dcf) | **`dam`** |
+| Everyday dev commands & gated deploy pipelines | [`deck.dcf`](deck.dcf) | `deck` |
 
 ## Suite Links & Docs
 

@@ -2,7 +2,17 @@
 
 **Tools used:** `dcf` + `deck` + `draw` + `desk` + `dial` + `door` + **`dam`** (all 7 tools)
 
-In Stages 1–5 you ran each tool by hand so you could see what each piece does on its own. Stage 6 introduces **`dam`** — first with a 15-line standalone stack you can `plan` and `apply` locally in two seconds, and then with the **complete 10-resource stack at the repository root** that wires all 6 tools together.
+## Why `dam` exists in the project
+
+In Stages 2–5 you ran `draw`, `desk`, `dial`, and `door` individually by hand — starting servers in separate terminals, creating secrets, minting tokens, and applying configs in the right order.
+
+**`dam` doesn't replace those tools — it provisions and wires them together.** Think of `dam` as the glue & infrastructure engine underneath the whole repo:
+- **Provisions the environment**: local processes on your laptop, systemd services over SSH on homelab machines, or VPCs/VMs/firewalls on AWS, GCP, and DigitalOcean.
+- **Connects the other tools automatically**: `${ref.dial.addr}`, `${ref.desk_dial_token.token}`, and `${ref.app_image.image}` build an explicit dependency graph so `dam` creates resources in the right order without copy-pasting secrets or URLs.
+- **Keeps everything safe and repeatable**: tracks state, detects drift (`dam drift`), enforces guardrails (`infra/policy.dcf`), supports offline mocked tests (`infra/stack.test.dcf`), and tears down cleanly (`dam plan --destroy --out`).
+- **Still hands off day-to-day config to the specialists**: `dam` points at [`images/app.image.dcf`](../../images/app.image.dcf), [`cluster/cluster.dcf`](../../cluster/cluster.dcf), and [`access/door.dcf`](../../access/door.dcf) rather than duplicating their contents — and [`deck.dcf`](../../deck.dcf) wraps `dam plan` → human approval → `dam apply` as the deploy pipeline.
+
+Start with Part A below to see `dam`'s plan/apply/destroy loop in 15 lines, then explore Part B in the repository root.
 
 ## Part A — Try `dam` standalone (zero servers or cloud needed)
 
