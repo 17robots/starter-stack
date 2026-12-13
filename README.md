@@ -26,7 +26,7 @@ Every stage uses the exact same zero-dependency Python service ([`app/server.py`
 
 ## 30-Second Quick Start
 
-Requires [mise](https://mise.jdx.dev/) (Linux `x86_64`/`aarch64` or Apple Silicon macOS):
+Requires [mise](https://mise.jdx.dev/) (Linux `x86_64`/`aarch64` or Apple Silicon macOS — don't use `mise`? See [direct tarball install](https://17robots.github.io/install/#direct-download-no-mise-required)):
 
 ```bash
 git clone https://github.com/17robots/starter-stack.git

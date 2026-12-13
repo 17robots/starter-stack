@@ -12,8 +12,8 @@ cd stages/01-deck
 # See the available recipes
 mise exec -- deck list
 
-# Run the unit tests (default recipe)
-mise exec -- deck
+# Run the unit tests (default recipe — `deck test` works as shorthand too)
+mise exec -- deck run
 
 # Run the app locally on http://127.0.0.1:8080
 mise exec -- deck dev

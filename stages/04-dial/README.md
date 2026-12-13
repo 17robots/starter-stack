@@ -20,7 +20,7 @@ mise exec -- dial server --dev
 
 # In another terminal, store the secret (using --value-env so it never sits in shell history)
 export DIAL_ADDR=http://127.0.0.1:8200
-export DIAL_TOKEN=dev-root-token
+export DIAL_TOKEN=dial-dev-root
 APP_SECRET_VAL="$(mise exec -- dial gen --length 32)" \
   mise exec -- dial kv set app/signing_secret --value-env APP_SECRET_VAL
 ```
