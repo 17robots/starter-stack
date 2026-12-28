@@ -2,10 +2,10 @@
 # Checksums + GitHub attestations live in mise.lock (regenerated via `mise lock`).
 
 [tools]
-"github:17robots/dcf"  = "0.18.10"
-"github:17robots/draw" = "0.14.3"
-"github:17robots/dial" = "0.4.21"
-"github:17robots/dam"  = "0.33.3"
-"github:17robots/door" = "0.8.18"
-"github:17robots/desk" = "0.28.18"
-"github:17robots/deck" = "0.3.18"
+"github:17robots/dcf"  = "0.18.15"
+"github:17robots/draw" = "0.14.8"
+"github:17robots/dial" = "0.4.26"
+"github:17robots/dam"  = "0.33.7"
+"github:17robots/door" = "0.8.23"
+"github:17robots/desk" = "0.28.24"
+"github:17robots/deck" = "0.3.23"
