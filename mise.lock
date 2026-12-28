@@ -3,162 +3,162 @@
 lockfile_version = 5
 
 [[tools."github:17robots/dam"]]
-version = "0.33.3"
+version = "0.33.7"
 backend = "github:17robots/dam"
-specifiers = ["0.33.3"]
+specifiers = ["0.33.7"]
 
 [tools."github:17robots/dam"."platforms.linux-arm64"]
-checksum = "sha256:0e6af37f805547a25f50ea38dc47d1af2cbb0cdd91ed1cd16006ee29143fd98c"
-url = "https://github.com/17robots/dam/releases/download/v0.33.3/dam-0.33.3-linux-aarch64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/dam/releases/assets/919501821"
+checksum = "sha256:0e398134e8cb1fef396f34645ac43417911ac7be135d129af633c00f21e04678"
+url = "https://github.com/17robots/dam/releases/download/v0.33.7/dam-0.33.7-linux-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/dam/releases/assets/957102138"
 provenance = "github-attestations"
 
 [tools."github:17robots/dam"."platforms.linux-x64"]
-checksum = "sha256:58db62f9c4657e4d3ddc3b6c274dd4b08c55a942b748d987bb53b136dd5f16be"
-url = "https://github.com/17robots/dam/releases/download/v0.33.3/dam-0.33.3-linux-x86_64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/dam/releases/assets/919501818"
+checksum = "sha256:9a77b4226fea9feed88e070ac715bbb806f43c742460869b034a9171258ab111"
+url = "https://github.com/17robots/dam/releases/download/v0.33.7/dam-0.33.7-linux-x86_64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/dam/releases/assets/957102141"
 provenance = "github-attestations"
 
 [tools."github:17robots/dam"."platforms.macos-arm64"]
-checksum = "sha256:c8e51d3a8f4b3a8e50111bc794cb78072faf7a72fd9116ddc86ba087af0d8a84"
-url = "https://github.com/17robots/dam/releases/download/v0.33.3/dam-0.33.3-macos-aarch64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/dam/releases/assets/919501823"
+checksum = "sha256:393b65056603db900c66e6ab7b7512e71ff5aeb85e2223e073852bcc935034a5"
+url = "https://github.com/17robots/dam/releases/download/v0.33.7/dam-0.33.7-macos-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/dam/releases/assets/957102135"
 provenance = "github-attestations"
 
 [[tools."github:17robots/dcf"]]
-version = "0.18.10"
+version = "0.18.15"
 backend = "github:17robots/dcf"
-specifiers = ["0.18.10"]
+specifiers = ["0.18.15"]
 
 [tools."github:17robots/dcf"."platforms.linux-arm64"]
-checksum = "sha256:2aece5fa805a54abaa7daa53ec8d1786e3df52de5e9eef2319bbdae21bb150f9"
+checksum = "sha256:5a06fa6647d100571d11a8d15bf8479c03b85b27b671a9e74035294a2c43e70f"
 checksum_source = "mise-versions"
-url = "https://github.com/17robots/dcf/releases/download/v0.18.10/dcf-0.18.10-linux-aarch64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/dcf/releases/assets/919400559"
+url = "https://github.com/17robots/dcf/releases/download/v0.18.15/dcf-0.18.15-linux-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/dcf/releases/assets/957082589"
 
 [tools."github:17robots/dcf"."platforms.linux-x64"]
-checksum = "sha256:04a9405ff1c979014b4d2d62721118779a41f5be0ecf004e66685e669bf68016"
+checksum = "sha256:24793e6698502f4923c0af602093ea0ec89e796e246a256e57c35ff43b744767"
 checksum_source = "mise-versions"
-url = "https://github.com/17robots/dcf/releases/download/v0.18.10/dcf-0.18.10-linux-x86_64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/dcf/releases/assets/919400553"
+url = "https://github.com/17robots/dcf/releases/download/v0.18.15/dcf-0.18.15-linux-x86_64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/dcf/releases/assets/957082592"
 
 [tools."github:17robots/dcf"."platforms.macos-arm64"]
-checksum = "sha256:07d4040311db76ec32f680fd9f51622fc6669cb7791d819054c84fce583fb0dc"
+checksum = "sha256:65352710d1c4f9dd2c3c909daa042c548c9586fef6efbd5f95473300b4485952"
 checksum_source = "mise-versions"
-url = "https://github.com/17robots/dcf/releases/download/v0.18.10/dcf-0.18.10-macos-aarch64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/dcf/releases/assets/919400568"
+url = "https://github.com/17robots/dcf/releases/download/v0.18.15/dcf-0.18.15-macos-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/dcf/releases/assets/957082587"
 
 [[tools."github:17robots/deck"]]
-version = "0.3.18"
+version = "0.3.23"
 backend = "github:17robots/deck"
-specifiers = ["0.3.18"]
+specifiers = ["0.3.23"]
 
 [tools."github:17robots/deck"."platforms.linux-arm64"]
-checksum = "sha256:ece52bfc2cc67371f6b47b70e843a5e7a8603a6f0b33631198d7222815d4dbed"
-url = "https://github.com/17robots/deck/releases/download/v0.3.18/deck-0.3.18-linux-aarch64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/deck/releases/assets/919437645"
+checksum = "sha256:8b11a3d1f9b503dd3be3de8e5fbd48c539241727d1eae4bac43b050bbf7fd22a"
+url = "https://github.com/17robots/deck/releases/download/v0.3.23/deck-0.3.23-linux-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/deck/releases/assets/957192942"
 provenance = "github-attestations"
 
 [tools."github:17robots/deck"."platforms.linux-x64"]
-checksum = "sha256:b8216f46cdafab24803610fe9f5233412c877ff90783cef37befd5aba9b18e7d"
-url = "https://github.com/17robots/deck/releases/download/v0.3.18/deck-0.3.18-linux-x86_64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/deck/releases/assets/919437646"
+checksum = "sha256:3ceaf661c9b3791b76ba2c04cb7a25cc845184daf46e1eb0a4a30ef0a2e6a90f"
+url = "https://github.com/17robots/deck/releases/download/v0.3.23/deck-0.3.23-linux-x86_64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/deck/releases/assets/957192937"
 provenance = "github-attestations"
 
 [tools."github:17robots/deck"."platforms.macos-arm64"]
-checksum = "sha256:3cefb3f8e851b335e6eff69e68ec9e2babde30be310b1ca81f2a1efa357a459b"
-url = "https://github.com/17robots/deck/releases/download/v0.3.18/deck-0.3.18-macos-aarch64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/deck/releases/assets/919437651"
+checksum = "sha256:fa0a6fbe00b3f0dab047e26c3785d57e0c13a631cf59923b763881ef2fcfc6c1"
+url = "https://github.com/17robots/deck/releases/download/v0.3.23/deck-0.3.23-macos-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/deck/releases/assets/957192944"
 provenance = "github-attestations"
 
 [[tools."github:17robots/desk"]]
-version = "0.28.18"
+version = "0.28.24"
 backend = "github:17robots/desk"
-specifiers = ["0.28.18"]
+specifiers = ["0.28.24"]
 
 [tools."github:17robots/desk"."platforms.linux-arm64"]
-checksum = "sha256:4cda63f5556b54fa0209df771289af73e6037f9565d3156dbcd042ec98a579d8"
-url = "https://github.com/17robots/desk/releases/download/v0.28.18/desk-0.28.18-linux-aarch64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/desk/releases/assets/919518675"
+checksum = "sha256:9660eba4c48374ea3be92981a039f46dcbfd6a4e4911ac6bb65882ca28808003"
+url = "https://github.com/17robots/desk/releases/download/v0.28.24/desk-0.28.24-linux-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/desk/releases/assets/957214009"
 provenance = "github-attestations"
 
 [tools."github:17robots/desk"."platforms.linux-x64"]
-checksum = "sha256:5964c9c04ccd0cd9beaf3e52a3b7576457d3bdc3aae03a6b01319d3d454228f3"
-url = "https://github.com/17robots/desk/releases/download/v0.28.18/desk-0.28.18-linux-x86_64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/desk/releases/assets/919518671"
+checksum = "sha256:45c8e92badd9b61c52fe5f860b8bfc328b49080716fdd4dfb9d1e606d23a340d"
+url = "https://github.com/17robots/desk/releases/download/v0.28.24/desk-0.28.24-linux-x86_64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/desk/releases/assets/957214007"
 provenance = "github-attestations"
 
 [tools."github:17robots/desk"."platforms.macos-arm64"]
-checksum = "sha256:1cd6387cad3d85a01bfa9537ba10c16deb95e60cd32fe551c7f8bcda7cb54ff0"
-url = "https://github.com/17robots/desk/releases/download/v0.28.18/desk-0.28.18-macos-aarch64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/desk/releases/assets/919518676"
+checksum = "sha256:bb8faba64f2b53deead03e63670931f5ff9d308620cdd678c0461d4662f32780"
+url = "https://github.com/17robots/desk/releases/download/v0.28.24/desk-0.28.24-macos-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/desk/releases/assets/957213987"
 provenance = "github-attestations"
 
 [[tools."github:17robots/dial"]]
-version = "0.4.21"
+version = "0.4.26"
 backend = "github:17robots/dial"
-specifiers = ["0.4.21"]
+specifiers = ["0.4.26"]
 
 [tools."github:17robots/dial"."platforms.linux-arm64"]
-checksum = "sha256:602cfe99484c0cd5891ebea6e3c4364311e3b9cd9ccffdaf7d8eeda2a9218cb5"
-url = "https://github.com/17robots/dial/releases/download/v0.4.21/dial-0.4.21-linux-aarch64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/dial/releases/assets/919533074"
+checksum = "sha256:f058a28d91ec327ddea4c2578ad52ea75b0a3185b1afe9f5e5d2779735ed4418"
+url = "https://github.com/17robots/dial/releases/download/v0.4.26/dial-0.4.26-linux-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/dial/releases/assets/957242472"
 provenance = "github-attestations"
 
 [tools."github:17robots/dial"."platforms.linux-x64"]
-checksum = "sha256:a93343834efdec8d473281a9478b5b44923fb5af36883c99da9fc4f291b645e4"
-url = "https://github.com/17robots/dial/releases/download/v0.4.21/dial-0.4.21-linux-x86_64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/dial/releases/assets/919533078"
+checksum = "sha256:0f74ea35732df7c5380b22403d6995183c5421fa794f9fe10ec0c7b3383d882e"
+url = "https://github.com/17robots/dial/releases/download/v0.4.26/dial-0.4.26-linux-x86_64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/dial/releases/assets/957242480"
 provenance = "github-attestations"
 
 [tools."github:17robots/dial"."platforms.macos-arm64"]
-checksum = "sha256:33d3cb61512b2ee770bb9e19d5cc40e3f85a13ec46dc5f7a01a83a3f586f8048"
-url = "https://github.com/17robots/dial/releases/download/v0.4.21/dial-0.4.21-macos-aarch64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/dial/releases/assets/919533068"
+checksum = "sha256:60579b111275edb2166c1a1b680a4b9790785a08f27ecb69b7ddc1b607fe9894"
+url = "https://github.com/17robots/dial/releases/download/v0.4.26/dial-0.4.26-macos-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/dial/releases/assets/957242476"
 provenance = "github-attestations"
 
 [[tools."github:17robots/door"]]
-version = "0.8.18"
+version = "0.8.23"
 backend = "github:17robots/door"
-specifiers = ["0.8.18"]
+specifiers = ["0.8.23"]
 
 [tools."github:17robots/door"."platforms.linux-arm64"]
-checksum = "sha256:50aae07d0d108e3095110dc2a1551573c5c898b3d03f4f3dbde505ac568bbb85"
-url = "https://github.com/17robots/door/releases/download/v0.8.18/door-0.8.18-linux-aarch64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/door/releases/assets/919437994"
+checksum = "sha256:3e0d9650dd85e7dcbccc1740e2b5617d67c65e8b582ec2bc382a887e1b362b3b"
+url = "https://github.com/17robots/door/releases/download/v0.8.23/door-0.8.23-linux-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/door/releases/assets/957284961"
 provenance = "github-attestations"
 
 [tools."github:17robots/door"."platforms.linux-x64"]
-checksum = "sha256:d06823aa5ed9e5e57dacaa8ea028b9a5692da57d679ca5d33bb9ef65f810d8b3"
-url = "https://github.com/17robots/door/releases/download/v0.8.18/door-0.8.18-linux-x86_64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/door/releases/assets/919437991"
+checksum = "sha256:b08554138ab0b20b386b1bb90d88fe019e4a88902627dea258110695a0725405"
+url = "https://github.com/17robots/door/releases/download/v0.8.23/door-0.8.23-linux-x86_64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/door/releases/assets/957284970"
 provenance = "github-attestations"
 
 [tools."github:17robots/door"."platforms.macos-arm64"]
-checksum = "sha256:d535ffbb474c1a714b572380871ce3e72a18231368cec3fb887b6270ec9184be"
-url = "https://github.com/17robots/door/releases/download/v0.8.18/door-0.8.18-macos-aarch64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/door/releases/assets/919437993"
+checksum = "sha256:7aac4f649a45f91b53f0f5492af5841812402ffe61dd31b8b25feb8060f33899"
+url = "https://github.com/17robots/door/releases/download/v0.8.23/door-0.8.23-macos-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/door/releases/assets/957284972"
 provenance = "github-attestations"
 
 [[tools."github:17robots/draw"]]
-version = "0.14.3"
+version = "0.14.8"
 backend = "github:17robots/draw"
-specifiers = ["0.14.3"]
+specifiers = ["0.14.8"]
 
 [tools."github:17robots/draw"."platforms.linux-arm64"]
-checksum = "sha256:a204c3ffc217d4879228328e91e0e1a082174ff0b1b6b11a000d26ebf6f6362b"
-url = "https://github.com/17robots/draw/releases/download/v0.14.3/draw-0.14.3-linux-aarch64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/draw/releases/assets/919504133"
+checksum = "sha256:7f3be13884b09e6b67a8e927421cf5f937fd83d0ca0e648c53c52e2b50012ea5"
+url = "https://github.com/17robots/draw/releases/download/v0.14.8/draw-0.14.8-linux-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/draw/releases/assets/957103535"
 provenance = "github-attestations"
 
 [tools."github:17robots/draw"."platforms.linux-x64"]
-checksum = "sha256:33b47823cea5337639593cbcb1d638e70729df638de52c8984b8b070d572722a"
-url = "https://github.com/17robots/draw/releases/download/v0.14.3/draw-0.14.3-linux-x86_64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/draw/releases/assets/919504131"
+checksum = "sha256:57318f2f54e8a34f5ff1fede779a4237e5e8e11d1e1004f40e7d8717e127bb26"
+url = "https://github.com/17robots/draw/releases/download/v0.14.8/draw-0.14.8-linux-x86_64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/draw/releases/assets/957103523"
 provenance = "github-attestations"
 
 [tools."github:17robots/draw"."platforms.macos-arm64"]
-checksum = "sha256:60bd59f2b66177e1b6e0d229ea55110b2af841d154a450d2420fee5f33744fb7"
-url = "https://github.com/17robots/draw/releases/download/v0.14.3/draw-0.14.3-macos-aarch64.tar.gz"
-url_api = "https://api.github.com/repos/17robots/draw/releases/assets/919504124"
+checksum = "sha256:4673b43f5468eece79d9df5bdce5fc42ad8be21016c8bf3a1ca4269e88ede5be"
+url = "https://github.com/17robots/draw/releases/download/v0.14.8/draw-0.14.8-macos-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/17robots/draw/releases/assets/957103521"
 provenance = "github-attestations"
